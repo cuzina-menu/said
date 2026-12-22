@@ -1,2 +1,2 @@
-const SUPABASE_URL = "https://tsmitbkggeizhpnxoviu.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzbWx0YmtnZ2Vpemhwbnhvdml1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzA3NTksImV4cCI6MjExMzUwNjc1OX0.HJWVvgWALwS32gsQojC64cxKC_WsfmxhHucVS7ClfCA";
+const SUPABASE_URL = "https://clpqpsxjrfhrduwawnil.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNscHFwc3hqcmZocmR1d2F3bmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzQ3NDYsImV4cCI6MjExMzUxMDc0Nn0.LINYC6ql9__kX3reXPUdQVolzymBTo59POIAAUM2U8M";
