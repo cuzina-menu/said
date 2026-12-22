@@ -1,2 +1,2 @@
 const SUPABASE_URL = "https://tsmitbkggeizhpnxoviu.supabase.co";
-const SUPABASE_KEY = "sb_publishable_BWtFyCCN8-ye-GdHsdbV1Q_AtM5s-w8";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzbWx0YmtnZ2Vpemhwbnhvdml1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzA3NTksImV4cCI6MjExMzUwNjc1OX0.HJWVvgWALwS32gsQojC64cxKC_WsfmxhHucVS7ClfCA";
