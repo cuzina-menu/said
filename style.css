@@ -1,0 +1,23 @@
+:root{--red:#c41e24;--ink:#1d1716;--bg:#fff;--line:#eadfdd;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--red);color:#fff;text-align:center;padding:28px 16px 18px}
+header img{width:min(260px,70%)}header p{margin:6px 0 0}
+.check{height:16px;background:repeating-conic-gradient(var(--red) 0 25%,#fff 0 50%) 0 0/16px 16px}
+nav{position:sticky;top:0;z-index:2;background:#fff;display:flex;gap:8px;overflow-x:auto;padding:10px;border-bottom:1px solid var(--line)}
+nav a{white-space:nowrap;color:var(--red);border:1.5px solid var(--red);padding:3px 14px;border-radius:20px;text-decoration:none;font-weight:700}
+main{max-width:680px;margin:auto;padding:0 16px 32px}
+section{scroll-margin-top:60px}
+h2{color:var(--red);border-bottom:2px solid var(--red);margin:28px 0 4px}
+article{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+article img{width:92px;height:92px;object-fit:contain;flex:none}
+article div{flex:1;min-width:0}
+h3{margin:0;font:600 1.15rem Oswald,Cairo,sans-serif;direction:ltr;text-align:right}
+article p{margin:2px 0;font-size:.85rem;color:#6b5f5d}
+.price{color:var(--red);font:700 1.35rem Oswald,sans-serif;text-align:center}
+.price small{display:block;font:600 .7rem Cairo,sans-serif;color:#6b5f5d}
+footer{background:var(--red);color:#fff;text-align:center;padding:24px}footer a{color:#fff;font-weight:700}
+input,select,textarea,button{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;width:100%}
+button{background:var(--red);color:#fff;border:0;font-weight:700;cursor:pointer;width:auto;padding:8px 18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card .wide{grid-column:1/-1}.card.off{opacity:.55}

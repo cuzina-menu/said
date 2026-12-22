@@ -1,0 +1,82 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="icon" href="images/logo-red.png"><title>لوحة تحكم Cuzina</title></head><body>
+<main><h2>لوحة تحكم Cuzina</h2><p id="msg" role="status"></p>
+<div id="login" class="card"><input id="email" type="email" placeholder="الإيميل"><input id="pass" type="password" placeholder="الباسورد"><button class="wide" id="go">دخول</button></div>
+<div id="panel" hidden>
+<p><button id="add">إضافة منتج</button> <button id="imp">استيراد المنيو الأصلي</button> <button id="ren">تغيير اسم قسم</button> <button id="out">خروج</button></p>
+<input id="q" placeholder="ابحث باسم المنتج أو القسم"><div id="list"></div>
+<h2>بيانات المطعم</h2><div id="info" class="card"><input name="phone" placeholder="التليفون"><input name="address" placeholder="العنوان"><input name="facebook" class="wide" placeholder="رابط فيسبوك"><button class="wide">حفظ البيانات</button></div>
+<h2>كود QR للمنيو</h2><div id="qr"></div></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s), say=t=>$("#msg").textContent=t;
+const ok=(r,t)=>{say(r.error?"حصل خطأ: "+r.error.message:t);return !r.error};
+let items=[];
+if(!db) say("الأول حط رابط ومفتاح Supabase في ملف config.js (الخطوات في README).");
+async function load(){
+  const r=await db.from("items").select("*").order("sort").order("id");
+  if(!ok(r,""))return; items=r.data; draw();
+}
+const field=(k,x,label,type="text",cls="")=>`<label class="${cls}">${label}<input name="${k}" type="${type}" value="${esc(x[k])}"></label>`;
+function draw(){
+  const q=$("#q").value.toLowerCase();
+  $("#list").innerHTML=items.filter(x=>(x.name+x.section).toLowerCase().includes(q)).map(x=>`<div class="card ${x.hidden?"off":""}" data-id="${x.id}">
+  ${field("name",x,"الاسم")}${field("section",x,"القسم")}${field("description",x,"الوصف","text","wide")}
+  ${field("price",x,"السعر","number")}${field("price2",x,"سعر الدبل (اختياري)","number")}${field("sort",x,"الترتيب","number")}
+  <label>صورة جديدة<input type="file" accept="image/*"></label>
+  <p class="wide"><button data-a="save">حفظ</button> <button data-a="hide">${x.hidden?"إظهار":"إخفاء"}</button> <button data-a="img">شيل الصورة</button> <button data-a="del">حذف</button></p></div>`).join("");
+}
+$("#q").oninput=draw;
+$("#list").onclick=async e=>{
+  const a=e.target.dataset.a; if(!a)return;
+  const card=e.target.closest(".card"), x=items.find(i=>i.id==card.dataset.id), t=db.from("items");
+  let r;
+  if(a==="del"){ if(!confirm("تحذف "+x.name+" نهائي؟"))return; r=await t.delete().eq("id",x.id); }
+  else if(a==="hide") r=await t.update({hidden:!x.hidden}).eq("id",x.id);
+  else if(a==="img") r=await t.update({image:null}).eq("id",x.id);
+  else{
+    const v={}; card.querySelectorAll("input[name]").forEach(i=>v[i.name]=i.value.trim());
+    if(!v.name||!v.section||v.price==="") return say("الاسم والقسم والسعر لازم.");
+    v.price=+v.price; v.price2=v.price2?+v.price2:null; v.sort=+v.sort||0;
+    const f=card.querySelector("[type=file]").files[0];
+    if(f){
+      const path=Date.now()+"."+f.name.split(".").pop(), up=await db.storage.from("images").upload(path,f);
+      if(!ok(up,""))return;
+      v.image=db.storage.from("images").getPublicUrl(path).data.publicUrl;
+    }
+    r=await t.update(v).eq("id",x.id);
+  }
+  if(ok(r,"تم")) load();
+};
+$("#add").onclick=async()=>{
+  $("#q").value="منتج جديد";
+  const r=await db.from("items").insert({name:"منتج جديد",section:"إضافات",price:0,hidden:true,sort:(items.at(-1)?.sort||0)+10});
+  if(ok(r,"اتضاف مخفي. عدّله واحفظ وبعدين اضغط إظهار."))load();
+};
+$("#imp").onclick=async()=>{
+  if(items.length) return say("المنيو موجود بالفعل.");
+  const r=await db.from("items").insert(SEED.map(({id,...x})=>x));
+  if(ok(r,"تم الاستيراد"))load();
+};
+$("#ren").onclick=async()=>{
+  const a=prompt("اسم القسم الحالي"), b=a&&prompt("الاسم الجديد");
+  if(b&&ok(await db.from("items").update({section:b}).eq("section",a),"تم"))load();
+};
+$("#info button").onclick=async()=>{
+  const v={id:1}; document.querySelectorAll("#info input").forEach(i=>v[i.name]=i.value.trim());
+  ok(await db.from("info").upsert(v),"اتحفظت البيانات");
+};
+async function start(){
+  const r=await db.rpc("is_admin");
+  if(!r.data){await db.auth.signOut();return say("الحساب ده مش أدمن. راجع خطوة 3 في README.");}
+  $("#login").hidden=true; $("#panel").hidden=false;
+  const info=(await db.from("info").select("*").maybeSingle()).data||INFO;
+  document.querySelectorAll("#info input").forEach(i=>i.value=info[i.name]||"");
+  $("#qr").innerHTML="";
+  new QRCode($("#qr"),{text:new URL("./",location.href).href,width:240,height:240});
+  load();
+}
+$("#go").onclick=async()=>{ if(db&&ok(await db.auth.signInWithPassword({email:$("#email").value,password:$("#pass").value}),""))start(); };
+$("#out").onclick=async()=>{await db.auth.signOut();location.reload()};
+db&&db.auth.getSession().then(r=>r.data.session&&start());
+</script></body></html>
