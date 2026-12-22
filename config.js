@@ -1,3 +1,2 @@
-// من Supabase: Project Settings ← API
-const SUPABASE_URL = "";   // https://xxxx.supabase.co
-const SUPABASE_KEY = "";   // publishable أو anon فقط. ممنوع تحط service_role أو secret
+const SUPABASE_URL = "https://clpqpsxjrfhrduwawnil.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNscHFwc3hqcmZocmR1d2F3bmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzQ3NDYsImV4cCI6MjExMzUxMDc0Nn0.LINYC6ql9__kX3reXPUdQVolzymBTo59POIAAUM2U8M";
