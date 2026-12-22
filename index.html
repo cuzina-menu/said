@@ -1,7 +1,7 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="icon" href="images/logo-red.png"><title>منيو Cuzina</title></head><body>
-<header><img src="images/logo-white.png" alt="Cuzina"></header><div class="check"></div>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="menu.css"><link rel="icon" href="images/logo-red.png"><title>منيو Cuzina</title></head><body><div id="bar"></div><div id="open" aria-hidden="true"><div class="half up"></div><div class="half down"></div><div class="hero"><img class="logo" src="images/logo-white.png" alt=""><div class="rays"></div><div class="plate"><div class="stack"><img src="images/layer4.webp" alt=""><img src="images/layer3.webp" alt=""><img src="images/layer2.webp" alt=""><img src="images/layer1.webp" alt=""></div></div><span class="hint">اسحب لفوق وافتح المنيو</span></div></div>
+<header></header>
 <nav></nav><main>جاري تحميل المنيو…</main><footer></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="data.js"></script><script src="order.js"></script>
 <script>
 (async()=>{
   let items=SEED, info=INFO;
@@ -13,8 +13,30 @@
   }
   const groups=[...new Set(items.map(x=>x.section))];
   document.querySelector("nav").innerHTML=groups.map((g,i)=>`<a href="#s${i}">${esc(g)}</a>`).join("");
-  const price=(v,label)=>`<span class="price">${label?`<small>${label}</small>`:""}${esc(v)}</span>`;
-  document.querySelector("main").innerHTML=groups.map((g,i)=>`<section id="s${i}"><h2>${esc(g)}</h2>${items.filter(x=>x.section===g).map(x=>`<article>${x.image?`<img src="${esc(x.image)}" alt="" loading="lazy">`:""}<div><h3>${esc(x.name)}</h3><p>${esc(x.description)}</p></div>${x.price2?price(x.price,"سنجل")+price(x.price2,"دبل"):price(x.price)}</article>`).join("")}</section>`).join("");
-  document.querySelector("footer").innerHTML=`<p>${esc(info.address)}</p><p><a href="tel:${esc(info.phone)}">${esc(info.phone)}</a></p>${/^https:/.test(info.facebook)?`<a href="${esc(info.facebook)}">صفحتنا على فيسبوك</a>`:""}`;
+  const price=(v,label,name)=>`<button class="price" data-n="${esc(name+(label?" ("+label+")":""))}" data-p="${esc(v)}">${label?`<small>${label}</small>`:""}${esc(v)}</button>`;
+  document.querySelector("main").innerHTML=groups.map((g,i)=>`<section id="s${i}"><h2>${esc(g)}</h2><div class="grid">${items.filter(x=>x.section===g).map(x=>`<article class="${x.image?"pic":""}">${x.image?`<img src="${esc(x.image)}" alt="" loading="lazy">`:""}<div><h3>${esc(x.name)}</h3><p>${esc(x.description)}</p></div><div class="prices">${x.price2?price(x.price,"سنجل",x.name)+price(x.price2,"دبل",x.name):price(x.price,"",x.name)}</div></article>`).join("")}</div></section>`).join("");
+  document.querySelector("footer").innerHTML=`<img src="images/logo-white.png" alt="Cuzina"><p>${esc(info.address)}</p><div>${/^https:/.test(info.facebook)?`<a class="fill" href="${esc(info.facebook)}" target="_blank" rel="noopener">تابعنا على فيسبوك</a>`:""}<a href="tel:${esc(info.phone)}">اتصل بينا <bdi>${esc(info.phone)}</bdi></a></div>`;
+  extras(info);
+  const links=[...document.querySelectorAll("nav a")], secs=[...document.querySelectorAll("section")];
+  const onScroll=()=>{
+    let n=0; secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)n=i});
+    links.forEach((a,i)=>a.classList.toggle("on",i===n));
+    document.getElementById("bar").style.width=scrollY/Math.max(1,document.body.scrollHeight-innerHeight)*100+"%";
+    if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+      const o=document.getElementById("open"), y=scrollY/innerHeight;
+      const a=Math.min(1,y/.5), b=Math.max(0,Math.min(1,(y-.5)/.5)), e=a*a*(3-2*a);
+      o.style.visibility=b>=1?"hidden":"visible";
+      o.style.setProperty("--edge",Math.min(1,b*8));
+      o.querySelector(".up").style.translate="0 "+-b*100+"%";
+      o.querySelector(".down").style.translate="0 "+b*100+"%";
+      const pl=o.querySelector(".plate"), W=pl.offsetWidth;
+      pl.querySelectorAll("img").forEach((m,i)=>m.style.transform=`translateY(${[.25,.09,-.09,-.27][i]*e*W*(1+b*2.5)}px) rotate(${[3,-5,4,-8][i]*e}deg) scale(${1+[0,.04,.08,.04][i]*e})`);
+      pl.style.scale=1-.2*e+b*b*1.4; pl.style.opacity=1-Math.max(0,(b-.4)/.6);
+      const r=o.querySelector(".rays"); r.style.opacity=e*(1-b); r.style.rotate=y*60+"deg"; r.style.scale=.5+e*.7;
+      o.querySelector(".logo").style.transform="translateY("+-b*260+"px)";
+      o.querySelector(".hint").style.visibility=y>.05?"hidden":"visible";
+    }
+  };
+  addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script></body></html>

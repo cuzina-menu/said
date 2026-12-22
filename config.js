@@ -1,3 +1,3 @@
-// من Supabase: Project Settings -> API
-const SUPABASE_URL = "https://tsmltbkggeizhpnxoviu.supabase.co";
-const SUPABASE_KEY = "sb_publishable_BWtFyCCN8-ye-GdHsdbVlQ_AtM5s-w8";
+// من Supabase: Project Settings ← API
+const SUPABASE_URL = "";   // https://xxxx.supabase.co
+const SUPABASE_KEY = "";   // publishable أو anon فقط. ممنوع تحط service_role أو secret

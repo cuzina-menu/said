@@ -3,7 +3,7 @@ create table public.items(
   section text not null, name text not null, description text default '',
   price numeric not null default 0, price2 numeric, image text,
   hidden boolean not null default false, sort int not null default 0);
-create table public.info(id int primary key check(id=1), phone text, address text, facebook text);
+create table public.info(id int primary key check(id=1), phone text, address text, facebook text, whatsapp text);
 create table public.admins(user_id uuid primary key references auth.users on delete cascade);
 alter table public.items enable row level security;
 alter table public.info enable row level security;

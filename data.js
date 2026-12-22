@@ -35,6 +35,6 @@ const SEED = `
 مشروبات|Pepsi||25||
 `.trim().split("\n").map((l,i)=>{const [section,name,description,p,p2,img]=l.split("|");
   return {id:i+1,section,name,description,price:+p,price2:p2?+p2:null,image:img?`images/${img}.jpg`:null,hidden:false,sort:(i+1)*10};});
-const INFO = {id:1,phone:"01156885626",address:"نادي طلائع الزيتون",facebook:"https://www.facebook.com/share/1FuygzGQ3w/"};
+const INFO = {id:1,phone:"01156885626",whatsapp:"01156885626",address:"نادي طلائع الزيتون",facebook:"https://www.facebook.com/share/1FuygzGQ3w/"};
 const db = SUPABASE_URL && SUPABASE_KEY ? supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
